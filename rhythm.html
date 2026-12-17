@@ -1,0 +1,504 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NEON BEAT</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080b18;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+ user-select:none;overflow-x:hidden
+}
+header{padding:16px 8px 8px}
+h1{
+ margin:5px;color:#50eaff;font-size:34px;
+ text-shadow:0 0 18px #50eaff;letter-spacing:3px
+}
+.sub{color:#9aa9c9;font-size:11px;letter-spacing:3px}
+.panel{
+ width:94%;max-width:470px;margin:12px auto;
+ background:#141b31;border:1px solid #293956;
+ border-radius:16px;padding:15px
+}
+select{
+ width:100%;padding:13px;margin:6px 0;
+ border:1px solid #425477;border-radius:9px;
+ background:#202c48;color:white;font-size:15px
+}
+button{cursor:pointer;touch-action:manipulation}
+.mainbtn{
+ width:100%;padding:15px;margin-top:10px;
+ border:0;border-radius:10px;background:#50eaff;
+ color:#07101c;font-weight:bold;font-size:17px
+}
+.secondary{
+ padding:11px 18px;border:1px solid #536888;
+ border-radius:9px;background:#202c48;color:white
+}
+.stats{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:7px;margin:10px auto;max-width:470px;width:94%
+}
+.stat{
+ background:#141b31;border-radius:10px;padding:10px 3px
+}
+.stat b{display:block;color:#50eaff;font-size:21px}
+.stat small{color:#aab6d0}
+#game{
+ width:94%;max-width:440px;height:min(57vh,520px);
+ min-height:340px;margin:10px auto;
+ position:relative;overflow:hidden;
+ background:#10162a;border:2px solid #435779;
+ border-radius:13px
+}
+#lanes{
+ height:100%;display:grid;
+ grid-template-columns:repeat(4,1fr)
+}
+.lane{
+ position:relative;border-right:1px solid #293653;
+ background:linear-gradient(#11182d,#18213b)
+}
+.lane:last-child{border:0}
+.note{
+ position:absolute;left:10%;width:80%;height:17px;
+ border-radius:8px;box-shadow:0 0 13px currentColor
+}
+#hitline{
+ position:absolute;bottom:65px;left:0;width:100%;
+ height:4px;background:white;
+ box-shadow:0 0 12px white
+}
+#target{
+ position:absolute;bottom:48px;left:0;width:100%;
+ display:grid;grid-template-columns:repeat(4,1fr);
+ pointer-events:none
+}
+.targetbox{
+ margin:0 10%;height:34px;border:2px solid white;
+ border-radius:8px;opacity:.8
+}
+#message{
+ min-height:32px;font-size:23px;font-weight:bold;
+ color:#50eaff;padding:4px
+}
+.keys{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:7px;width:94%;max-width:440px;margin:10px auto
+}
+.key{
+ height:66px;border:2px solid #435779;
+ border-radius:12px;background:#202c48;
+ color:white;font-size:23px;font-weight:bold
+}
+.key:active,.key.active{
+ background:#50eaff;color:#10152a;
+ box-shadow:0 0 18px #50eaff
+}
+#result{display:none}
+#gameArea{display:none}
+.small{color:#9aa9c9;font-size:12px;line-height:1.7}
+#progress{
+ height:6px;background:#293653;border-radius:8px;
+ max-width:440px;width:94%;margin:8px auto
+}
+#bar{height:100%;width:0;background:#50eaff;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+ <h1>NEON BEAT</h1>
+ <div class="sub">ULTIMATE 4 KEY RHYTHM GAME</div>
+</header>
+
+<section id="menu" class="panel">
+ <h2>🎵 PLAY GAME</h2>
+ <p class="small">네 박자 감각을 시험해 봐!</p>
+
+ <label>곡 선택</label>
+ <select id="song">
+  <option value="neon">NEON DRIVE</option>
+  <option value="cyber">CYBER NIGHT</option>
+  <option value="star">STAR LIGHT</option>
+ </select>
+
+ <label>난이도</label>
+ <select id="difficulty">
+  <option value="easy">EASY</option>
+  <option value="normal" selected>NORMAL</option>
+  <option value="hard">HARD</option>
+  <option value="expert">EXPERT</option>
+ </select>
+
+ <label>게임 길이</label>
+ <select id="duration">
+  <option value="30">30초</option>
+  <option value="60" selected>60초</option>
+  <option value="90">90초</option>
+ </select>
+
+ <button class="mainbtn" onclick="startGame()">GAME START ▶</button>
+ <p class="small">조작: D · F · J · K 또는 화면 버튼</p>
+ <p class="small">최고 점수: <b id="menuBest">0</b></p>
+</section>
+
+<section id="gameArea">
+ <div class="stats">
+  <div class="stat"><small>SCORE</small><b id="score">0</b></div>
+  <div class="stat"><small>COMBO</small><b id="combo">0</b></div>
+  <div class="stat"><small>ACCURACY</small><b id="accuracy">100%</b></div>
+ </div>
+
+ <div id="progress"><div id="bar"></div></div>
+ <div id="message">READY!</div>
+
+ <div id="game">
+  <div id="lanes">
+   <div class="lane"></div>
+   <div class="lane"></div>
+   <div class="lane"></div>
+   <div class="lane"></div>
+  </div>
+  <div id="hitline"></div>
+  <div id="target">
+   <div class="targetbox"></div>
+   <div class="targetbox"></div>
+   <div class="targetbox"></div>
+   <div class="targetbox"></div>
+  </div>
+ </div>
+
+ <div class="keys">
+  <button class="key" onclick="hit(0)">D</button>
+  <button class="key" onclick="hit(1)">F</button>
+  <button class="key" onclick="hit(2)">J</button>
+  <button class="key" onclick="hit(3)">K</button>
+ </div>
+ <button class="secondary" onclick="pauseGame()">Ⅱ 일시정지</button>
+ <button class="secondary" onclick="quitGame()">나가기</button>
+ <p class="small">노트가 흰색 판정선에 왔을 때 누르세요!</p>
+</section>
+
+<section id="result" class="panel">
+ <h2>🏆 GAME RESULT</h2>
+ <h1 id="finalScore">0</h1>
+ <p>최종 점수</p>
+ <div class="stats">
+  <div class="stat"><small>PERFECT</small><b id="perfect">0</b></div>
+  <div class="stat"><small>GREAT</small><b id="great">0</b></div>
+  <div class="stat"><small>GOOD</small><b id="good">0</b></div>
+ </div>
+ <div class="stat">
+  <small>MISS</small><b id="miss">0</b>
+ </div>
+ <h2 id="rank">B RANK</h2>
+ <p id="bestResult"></p>
+ <button class="mainbtn" onclick="startGame()">다시 플레이</button>
+ <button class="secondary" onclick="backMenu()">메뉴로</button>
+</section>
+
+<script>
+const lanes=[...document.querySelectorAll(".lane")];
+const colors=["#ff4e91","#50eaff","#b66bff","#ffe45c"];
+const hitY=420;
+const travel=1800;
+
+let notes=[];
+let score=0,combo=0,maxCombo=0;
+let counts={perfect:0,great:0,good:0,miss:0};
+let running=false,paused=false;
+let startTime=0,pauseAt=0,elapsedPause=0;
+let duration=60,lastFrame=0;
+let raf=null,audio=null,audioTimer=null;
+let song="neon",difficulty="normal";
+let speed=1;
+let bpm=120;
+let spawnEvery=500;
+let nextSpawn=0;
+let totalNotes=0;
+
+const $=id=>document.getElementById(id);
+
+function bestKey(){
+ return "neonBest_"+song+"_"+difficulty;
+}
+function getBest(){
+ return Number(localStorage.getItem(bestKey())||0);
+}
+function showBest(){
+ $("menuBest").textContent=getBest();
+}
+showBest();
+
+function audioStart(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  audio=new AC();
+  if(audio.state==="suspended")audio.resume();
+ }catch(e){}
+}
+
+function tone(freq,len=.07,type="sine",volume=.035){
+ if(!audio)return;
+ const osc=audio.createOscillator();
+ const gain=audio.createGain();
+ osc.type=type;
+ osc.frequency.value=freq;
+ gain.gain.setValueAtTime(volume,audio.currentTime);
+ gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+len);
+ osc.connect(gain);gain.connect(audio.destination);
+ osc.start();osc.stop(audio.currentTime+len);
+}
+
+function soundBeat(){
+ const sounds={
+  neon:[130,196,261],
+  cyber:[110,165,220],
+  star:[164,246,329]
+ };
+ const arr=sounds[song];
+ tone(arr[Math.floor(Math.random()*arr.length)],.12,"triangle",.025);
+}
+
+function startGame(){
+ stopLoop();
+ notes.forEach(n=>n.el.remove());
+ notes=[];
+ score=0;combo=0;maxCombo=0;
+ counts={perfect:0,great:0,good:0,miss:0};
+ elapsedPause=0;paused=false;
+ song=$("song").value;
+ difficulty=$("difficulty").value;
+ duration=Number($("duration").value);
+
+ const settings={
+  easy:{speed:.75,bpm:90,spawn:850},
+  normal:{speed:1,bpm:120,spawn:650},
+  hard:{speed:1.25,bpm:150,spawn:500},
+  expert:{speed:1.55,bpm:180,spawn:390}
+ };
+ const s=settings[difficulty];
+ speed=s.speed;bpm=s.bpm;spawnEvery=s.spawn;
+
+ $("menu").style.display="none";
+ $("result").style.display="none";
+ $("gameArea").style.display="block";
+
+ audioStart();
+ tone(440,.15);
+ startTime=performance.now();
+ lastFrame=startTime;
+ nextSpawn=0;
+ totalNotes=0;
+ running=true;
+ updateStats();
+ raf=requestAnimationFrame(loop);
+}
+
+function spawnNote(now){
+ const lane=Math.floor(Math.random()*4);
+ const el=document.createElement("div");
+ el.className="note";
+ el.style.background=colors[lane];
+ el.style.color=colors[lane];
+ lanes[lane].appendChild(el);
+ const n={lane,el,due:now+travel/speed,judged:false};
+ notes.push(n);
+ totalNotes++;
+}
+
+function loop(now){
+ if(!running||paused)return;
+ const elapsed=now-startTime-elapsedPause;
+
+ if(elapsed>=duration*1000){
+  endGame();return;
+ }
+
+ if(elapsed>=nextSpawn){
+  spawnNote(now);
+  nextSpawn=elapsed+spawnEvery*(.75+Math.random()*.5);
+ }
+
+ const height=$("game").clientHeight;
+ const target=height-120;
+
+ for(let i=notes.length-1;i>=0;i--){
+  const n=notes[i];
+  const remaining=n.due-now;
+  const y=target-(remaining/travel)*(height+30);
+  n.el.style.top=y+"px";
+
+  if(remaining < -130){
+   n.el.remove();
+   notes.splice(i,1);
+   judge("miss");
+  }
+ }
+ $("bar").style.width=Math.min(100,elapsed/(duration*1000)*100)+"%";
+ raf=requestAnimationFrame(loop);
+}
+
+function hit(lane){
+ if(!running||paused)return;
+ const now=performance.now();
+ let best=-1,dist=Infinity;
+
+ notes.forEach((n,i)=>{
+  if(n.lane===lane){
+   const d=Math.abs(n.due-now);
+   if(d<dist){dist=d;best=i;}
+  }
+ });
+
+ const windowSize=220/speed;
+ if(best===-1||dist>windowSize){
+  combo=0;
+  showMessage("MISS","#ff526c");
+  counts.miss++;
+  updateStats();
+  return;
+ }
+
+ const n=notes[best];
+ n.el.remove();
+ notes.splice(best,1);
+
+ if(dist<55/speed)judge("perfect");
+ else if(dist<115/speed)judge("great");
+ else judge("good");
+}
+
+function judge(type){
+ counts[type]++;
+ if(type==="miss"){
+  combo=0;
+  showMessage("MISS","#ff526c");
+ }else{
+  combo++;
+  maxCombo=Math.max(maxCombo,combo);
+  const values={perfect:1000,great:700,good:400};
+  score+=values[type]+Math.min(combo,100)*5;
+  const labels={
+   perfect:["PERFECT!","#50eaff"],
+   great:["GREAT!","#a8ff73"],
+   good:["GOOD!","#ffe45c"]
+  };
+  showMessage(labels[type][0],labels[type][1]);
+  soundBeat();
+ }
+ updateStats();
+}
+
+function showMessage(msg,color){
+ $("message").textContent=msg;
+ $("message").style.color=color;
+}
+
+function updateStats(){
+ $("score").textContent=score.toLocaleString();
+ $("combo").textContent=combo;
+ const total=counts.perfect+counts.great+counts.good+counts.miss;
+ const accuracy=total?
+  (counts.perfect+counts.great*.7+counts.good*.4)/total*100:100;
+ $("accuracy").textContent=accuracy.toFixed(1)+"%";
+}
+
+function endGame(){
+ running=false;paused=false;
+ stopLoop();
+ if(audioTimer)clearInterval(audioTimer);
+ notes.forEach(n=>n.el.remove());
+ notes=[];
+ $("gameArea").style.display="none";
+ $("result").style.display="block";
+ $("finalScore").textContent=score.toLocaleString();
+ $("perfect").textContent=counts.perfect;
+ $("great").textContent=counts.great;
+ $("good").textContent=counts.good;
+ $("miss").textContent=counts.miss;
+
+ const total=counts.perfect+counts.great+counts.good+counts.miss;
+ const acc=total?(counts.perfect+counts.great*.7+counts.good*.4)/total*100:0;
+ $("rank").textContent=acc>=95?"S RANK 🏆":
+  acc>=85?"A RANK ⭐":acc>=70?"B RANK":acc>=50?"C RANK":"D RANK";
+
+ const old=getBest();
+ if(score>old){
+  localStorage.setItem(bestKey(),score);
+  $("bestResult").textContent="🎉 새로운 최고 점수!";
+ }else{
+  $("bestResult").textContent="최고 점수: "+old.toLocaleString();
+ }
+ showBest();
+ if(audio){audio.close();audio=null;}
+}
+
+function pauseGame(){
+ if(!running)return;
+ if(!paused){
+  paused=true;pauseAt=performance.now();
+  stopLoop();
+  showMessage("PAUSED","#ffe45c");
+  $("message").textContent="일시정지됨";
+  $("message").style.color="#ffe45c";
+ }else{
+  elapsedPause+=performance.now()-pauseAt;
+  paused=false;
+  lastFrame=performance.now();
+  raf=requestAnimationFrame(loop);
+ }
+}
+
+function stopLoop(){
+ if(raf)cancelAnimationFrame(raf);
+ raf=null;
+}
+
+function quitGame(){
+ running=false;paused=false;
+ stopLoop();
+ notes.forEach(n=>n.el.remove());
+ notes=[];
+ if(audio){audio.close();audio=null;}
+ $("gameArea").style.display="none";
+ $("result").style.display="none";
+ $("menu").style.display="block";
+ showBest();
+}
+
+function backMenu(){
+ $("result").style.display="none";
+ $("menu").style.display="block";
+ showBest();
+}
+
+document.addEventListener("keydown",e=>{
+ const map={d:0,f:1,j:2,k:3};
+ const key=e.key.toLowerCase();
+ if(map[key]!==undefined){
+  e.preventDefault();
+  hit(map[key]);
+ }
+ if(e.code==="Space"&&running){
+  e.preventDefault();pauseGame();
+ }
+});
+
+document.querySelectorAll(".key").forEach((btn,i)=>{
+ btn.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  btn.classList.add("active");
+  hit(i);
+ });
+ btn.addEventListener("pointerup",()=>btn.classList.remove("active"));
+ btn.addEventListener("pointerleave",()=>btn.classList.remove("active"));
+});
+</script>
+</body>
+</html>
+
